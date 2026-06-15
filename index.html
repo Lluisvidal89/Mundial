@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MUNDIAL 2026</title>
+    <style>
+        :root {
+            --verde-cesped: #27ae60;
+            --verde-oscuro: #1b4d22;
+            --amarillo-neon: #ccff00;
+            --blanco: #ffffff;
+            --gris-oscuro: #2c3e50;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--verde-oscuro);
+            color: var(--blanco);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.5s ease;
+            overflow-x: hidden;
+            position: relative;
+            padding: 20px;
+        }
+
+        .control-musica {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: rgba(0,0,0,0.8);
+            border: 2px solid var(--amarillo-neon);
+            color: var(--amarillo-neon);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            z-index: 100;
+            font-size: 0.9rem;
+        }
+
+        /* DISEÑO DECORACIONES EXTERIORES */
+        .decoracion-exterior-izq, .decoracion-exterior-der {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            width: 140px;
+            z-index: 1;
+        }
+
+        .decoracion-exterior-izq { left: 40px; }
+        .decoracion-exterior-der { right: 40px; }
+
+        .img-decorativa-ext {
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+            border: 3px solid var(--amarillo-neon);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+            object-fit: cover;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .pantalla {
+            width: 100%;
+            max-width: 800px;
+            background: rgba(16, 44, 21, 0.95);
+            border: 3px solid var(--amarillo-neon);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.8);
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .pantalla-campeon {
+            background: linear-gradient(135deg, #1e3a8a, #0f172a) !important;
+            border: 5px solid #facc15 !important;
+            animation: ganar 1s infinite alternate;
+        }
+
+        @keyframes ganar {
+            0% { transform: scale(1); box-shadow: 0 0 20px #f1c40f; }
+            100% { transform: scale(1.02); box-shadow: 0 0 40px #f39c12; }
+        }
+
+        .oculto { display: none !important; }
+
+        h1 {
+            font-size: 2.8rem;
+            text-transform: uppercase;
+            color: var(--amarillo-neon);
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.8);
+            letter-spacing: 2px;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: var(--blanco);
+        }
+
+        p { margin-bottom: 20px; color: #dddddd; }
+
+        .grid-equipos {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 1150px) {
+            .decoracion-exterior-izq, .decoracion-exterior-der {
+                display: none;
+            }
+            .grid-equipos {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 650px) {
+            .grid-equipos {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .tarjeta-equipo {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid transparent;
+            border-radius: 10px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tarjeta-equipo:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-3px);
+        }
+
+        .tarjeta-equipo.seleccionado {
+            border-color: var(--amarillo-neon);
+            background: rgba(204, 255, 0, 0.2);
+        }
+
+        .logo-escudo {
+            width: 70px;
+            height: 70px;
+            object-fit: contain;
+            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.4));
+        }
+
+        .logo-tabla {
+            width: 25px;
+            height: 25px;
+            object-fit: contain;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        .btn {
+            background: var(--amarillo-neon);
+            color: #000;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            margin: 5px;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            background: #fff;
+            box-shadow: 0 6px 15px rgba(204, 255, 0, 0.5);
+        }
+
+        .btn:disabled {
+            background: #555;
+            color: #888;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .flex-sorteo {
+            display: flex;
+            justify-content: space-around;
+            gap: 20px;
+            margin-top: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 500px) {
+            .flex-sorteo { flex-direction: column; }
+        }
+
+        .caja-grupo {
+            flex: 1;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid #444;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .caja-grupo h3 {
+            color: var(--amarillo-neon);
+            margin-bottom: 10px;
+            border-bottom: 1px solid #444;
+            padding-bottom: 5px;
+        }
+
+        .caja-grupo div {
+            padding: 8px;
+            margin: 5px 0;
+            background: rgba(255,255,255,0.05);
+            border-radius: 4px;
+        }
+
+        .dashboard-torneo {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        @media (max-width: 700px) {
+            .dashboard-torneo { grid-template-columns: 1fr; }
+        }
+
+        .tabla-clasificacion {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .tabla-clasificacion th, .tabla-clasificacion td {
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .tabla-clasificacion th {
+            background: rgba(0,0,0,0.5);
+            color: var(--amarillo-neon);
+        }
+
+        .mi-equipo-fila {
+            background: rgba(204, 255, 0, 0.15) !important;
+            font-weight: bold;
+        }
+
+        .contenedor-jornadas {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 320px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .jornada-contenedor {
+            background: rgba(0,0,0,0.4);
+            border-radius: 6px;
+            padding: 10px;
+            border-left: 4px solid #555;
+            margin-bottom: 10px;
+        }
+
+        .jornada-titulo {
+            font-weight: bold;
+            color: var(--amarillo-neon);
+            font-size: 0.95rem;
+            margin-bottom: 5px;
+        }
+
+        .partido-fila {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            padding: 4px 0;
+        }
+
+        .partido-fila span {
+            display: flex;
+            align-items: center;
+            width: 45%;
+        }
+
+        .partido-fila span.derecha { justify-content: flex-end; text-align: right; }
+        .partido-fila span.vs { width: 10%; justify-content: center; color: #888; font-weight: bold; }
+
+        .resaltarado { border: 1px dashed var(--amarillo-neon); background: rgba(255,255,255,0.05); padding: 6px; border-radius: 4px; }
+
+        /* MARCADOR */
+        .marcador-container {
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0,0,0,0.5);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+
+        .bloque-equipo {
+            width: 40%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .bloque-equipo span { font-weight: bold; font-size: 1.1rem; text-align: center; }
+
+        .goles-pantalla {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--amarillo-neon);
+            width: 20%;
+            text-align: center;
+        }
+
+        .tanda-bolitas {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 5px;
+            font-size: 1.2rem;
+        }
+
+        /* CAMPO DE JUEGO Y PORTERÍA */
+        .campo-penaltis {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(to bottom, #1e7e34, #27ae60);
+            border-radius: 8px;
+            border: 3px solid #fff;
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.4);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            padding-top: 25px;
+        }
+
+        .arco-arqueria {
+            position: relative;
+            width: 460px;
+            height: 200px;
+            border: 6px solid #fff;
+            border-bottom: none;
+            background: rgba(0, 0, 0, 0.2);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            z-index: 10;
+        }
+
+        .zona-rectangulo {
+            position: relative;
+            border: 2px dashed rgba(255, 255, 255, 0.5);
+            box-sizing: border-box;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: visible;
+        }
+        
+        .zona-rectangulo:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .zona-rectangulo.iluminado-amarillo {
+            background-color: rgba(254, 240, 138, 0.7) !important;
+            border: 3px solid #facc15 !important;
+            box-shadow: inset 0 0 15px #facc15;
+        }
+
+        /* BALÓN */
+        .balon-futbol {
+            position: absolute;
+            top: 290px;
+            left: calc(50% - 16px);
+            width: 32px;
+            height: 32px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.6);
+            background-image: radial-gradient(circle at 30% 30%, #ffffff, #8c8c8c);
+            transition: all 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            z-index: 40; 
+        }
+
+        /* PORTERO ÚNICO */
+        .portero-imagen {
+            position: absolute;
+            top: 60px;
+            left: calc(50% - 40px);
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            filter: drop-shadow(2px 5px 8px rgba(0,0,0,0.6));
+            z-index: 30;
+        }
+
+        .balon-en-arco {
+            top: calc(50% - 13px) !important;
+            left: calc(50% - 13px) !important;
+            transform: scale(0.8) rotate(360deg) !important;
+        }
+
+        .portero-en-arco {
+            top: calc(50% - 40px) !important;
+            left: calc(50% - 40px) !important;
+        }
+
+        .linea-cal {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: #fff;
+        }
+
+        .indicador-turno {
+            font-size: 1.15rem;
+            font-weight: bold;
+            margin: 15px 0;
+            min-height: 26px;
+        }
+
+        .resultado-disparo {
+            font-size: 2.2rem;
+            font-weight: 900;
+            margin-top: 10px;
+            min-height: 48px;
+            text-transform: uppercase;
+            text-shadow: 2px 3px 6px rgba(0,0,0,0.8);
+        }
+
+        /* CARTEL GIGANTE EN EL MEDIO DE LA PANTALLA DEL JUEGO */
+        .cartel-decisivo {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(197, 23, 23, 0.98);
+            color: #fff;
+            padding: 20px 30px;
+            border: 4px solid var(--amarillo-neon);
+            border-radius: 12px;
+            font-size: 1.9rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
+            z-index: 150;
+            width: 85%;
+            text-align: center;
+            animation: parpadeoAlerta 0.4s infinite alternate;
+            pointer-events: none;
+            text-transform: uppercase;
+        }
+
+        @keyframes parpadeoAlerta {
+            0% { transform: translate(-50%, -50%) scale(0.97); box-shadow: 0 0 20px rgba(231,76,60,0.6); }
+            100% { transform: translate(-50%, -50%) scale(1.03); box-shadow: 0 0 45px #fcc000; }
+        }
+
+        /* CELEBRACIÓN DE LA COPA */
+        .contenedor-trofeo-final {
+            position: relative;
+            width: 240px;
+            height: 300px;
+            margin: 25px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .img-trofeo-grande {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 0 20px #facc15);
+        }
+
+        .escudo-sobre-trofeo {
+            position: absolute;
+            top: 30%;
+            width: 75px;
+            height: 75px;
+            object-fit: contain;
+            filter: drop-shadow(2px 4px 10px rgba(0,0,0,0.8));
+            animation: latido 1.5s infinite ease-in-out;
+        }
+
+        @keyframes latido {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="control-musica" id="btn-musica" onclick="conmutarMusica()">🎵 Silenciar Música</button>
+
+    <div id="decoraciones-externas-izq" class="decoracion-exterior-izq">
+        <img src="imagenes/decoracion1.png" class="img-decorativa-ext" alt="Decoración 1">
+        <img src="imagenes/decoracion2.jpg" class="img-decorativa-ext" onerror="this.onerror=null; this.src='imagenes/decoracion2.jpeg';" alt="Decoración 2">
+    </div>
+
+    <div id="decoraciones-externas-der" class="decoracion-exterior-der">
+        <img src="imagenes/decoracion3.jpg" class="img-decorativa-ext" onerror="this.onerror=null; this.src='imagenes/decoracion3.jpeg';" alt="Decoración 3">
+        <img src="imagenes/decoracion4.jpg" class="img-decorativa-ext" onerror="this.onerror=null; this.src='imagenes/decoracion4.jpeg';" alt="Decoración 4">
+    </div>
+
+    <div id="pantalla-seleccion" class="pantalla">
+        <h1>🏆 MUNDIAL 2026 🏆</h1>
+        <p>Elige tu selección nacional para disputar la Copa del Mundo desde el punto fatídico.</p>
+        <div class="grid-equipos" id="lista-equipos"></div>
+        <button id="btn-confirmar" class="btn" disabled onclick="confirmarEquipo()">Confirmar Selección</button>
+    </div>
+
+    <div id="pantalla-sorteo" class="pantalla oculto">
+        <h1>Sorteo de Grupos</h1>
+        <p>Las selecciones han sido distribuídas aleatoriamente en dos zonas:</p>
+        <div class="flex-sorteo">
+            <div class="caja-grupo">
+                <h3>GRUPO A</h3>
+                <div id="lista-sorteoA"></div>
+            </div>
+            <div class="caja-grupo">
+                <h3>GRUPO B</h3>
+                <div id="lista-sorteoB"></div>
+            </div>
+        </div>
+        <button class="btn" onclick="irAlTorneo()">Comenzar Competición</button>
+    </div>
+
+    <div id="pantalla-torneo" class="pantalla oculto">
+        <h1 id="titulo-fase">🏆 FASE DE GRUPOS 🏆</h1>
+        <div class="dashboard-torneo">
+            <div id="contenedor-tabla-grupo">
+                <h2 id="nombre-mi-grupo" style="font-size:1.1rem; color:var(--amarillo-neon);">CLASIFICACIÓN</h2>
+                <table class="tabla-clasificacion">
+                    <thead>
+                        <tr>
+                            <th style="text-align:left;">Equipo</th>
+                            <th>PJ</th><th>G</th><th>P</th><th>Pts</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-clasificacion-cuerpo"></tbody>
+                </table>
+            </div>
+            <div>
+                <h2 style="font-size:1.1rem;" id="titulo-derecho-dashboard">CALENDARIO DEL GRUPO</h2>
+                <div class="contenedor-jornadas" id="contenedor-jornadas"></div>
+            </div>
+        </div>
+        <div id="contenedor-calendario-visual"></div>
+        <button id="btn-jugar-partido" class="btn" onclick="abrirMinijuego()">Jugar Partido</button>
+    </div>
+
+    <div id="pantalla-juego" class="pantalla oculto">
+        <div id="anuncio-decisivo" class="cartel-decisivo oculto">¡MENSAJE ALERTA!</div>
+
+        <div class="marcador-container">
+            <div class="bloque-equipo">
+                <img src="" id="img-marcador-local" class="logo-escudo" alt="">
+                <span id="txt-marcador-local">LOCAL</span>
+                <div class="tanda-bolitas" id="bolitas-local"></div>
+            </div>
+            <div class="goles-pantalla">
+                <span id="goles-local">0</span> - <span id="goles-rival">0</span>
+            </div>
+            <div class="bloque-equipo">
+                <img src="" id="img-marcador-rival" class="logo-escudo" alt="">
+                <span id="txt-marcador-rival">RIVAL</span>
+                <div class="tanda-bolitas" id="bolitas-rival"></div>
+            </div>
+        </div>
+
+        <div class="indicador-turno" id="instrucciones">Tu turno</div>
+
+        <div class="campo-penaltis">
+            <div class="arco-arqueria" id="arco-red">
+                <div class="zona-rectangulo" id="rect-arriba-izq" onclick="ejecutarTurno('arriba-izq')"></div>
+                <div class="zona-rectangulo" id="rect-arriba-der" onclick="ejecutarTurno('arriba-der')"></div>
+                <div class="zona-rectangulo" id="rect-abajo-izq" onclick="ejecutarTurno('abajo-izq')"></div>
+                <div class="zona-rectangulo" id="rect-abajo-der" onclick="ejecutarTurno('abajo-der')"></div>
+                <img src="imagenes/portero.png" class="portero-imagen" id="portero" alt="Portero">
+            </div>
+            <div class="balon-futbol" id="balon"></div>
+            <div class="linea-cal"></div>
+        </div>
+
+        <div class="resultado-disparo" id="resultado-texto"></div>
+        <button id="btn-continuar-ronda" class="btn" style="display:none;" onclick="clickContinuarJugada()">Continuar</button>
+        <button id="btn-volver-torneo" class="btn" style="display:none;" onclick="finalizarPartidoYVolver()">Volver al Torneo</button>
+    </div>
+
+    <div id="pantalla-final-mundial" class="pantalla oculto">
+        <h1 id="titulo-resultado-final">FIN DEL MUNDIAL</h1>
+        <h2 id="subtitulo-final" style="color: #fff; margin-bottom: 20px; text-transform: uppercase; font-size: 1.5rem;">Mensaje</h2>
+        <div id="celebracion-campeon-box" class="oculto">
+            <div class="contenedor-trofeo-final">
+                <img src="imagenes/decoracion1.png" class="img-trofeo-grande" alt="Copa del Mundo">
+                <img src="" id="escudo-campeon-final" class="escudo-sobre-trofeo" alt="Escudo Campeón">
+            </div>
+        </div>
+        <button class="btn" onclick="location.reload()">Jugar Otro Mundial</button>
+    </div>
+
+    <script>
+        const seleccionesIniciales = ["Argentina", "Espana", "Alemania", "Brasil", "Francia", "Portugal", "Croacia", "Holanda"];
+        
+        const coloresSelecciones = {
+            "Portugal": { fondo: "#4c0519" },
+            "Argentina": { fondo: "#0c4a6e" },
+            "Espana": { fondo: "#7f1d1d" },
+            "Holanda": { fondo: "#431407" },
+            "Francia": { fondo: "#172554" },
+            "Brasil": { fondo: "#14532d" },
+            "Alemania": { fondo: "#111827" },
+            "Croacia": { fondo: "#3b0712" }
+        };
+
+        const tableProbabilidadesRival = {
+            "Francia": 0.25, "Espana": 0.25, "Argentina": 0.25, "Holanda": 0.15,
+            "Croacia": 0.15, "Alemania": 0.18, "Portugal": 0.22, "Brasil": 0.22
+        };
+
+        let equipoUsuario = ""; let grupoUsuario = ""; 
+        let grupoA_Equipos = []; let grupoB_Equipos = [];
+        let integrantesMiGrupo = []; let calendarioMiGrupo = [];
+        let jornadaActual = 1; let faseActual = "grupos";
+        let clasificacion = {};
+        let llavesSemis = { miEliminatoria: {}, otraEliminatoria: {} };
+
+        let rivalActual = ""; let golesLocal = 0; let golesRival = 0;
+        let disparosRealizadosLocal = 0; let disparosRealizadosRival = 0;
+        
+        let modoJuego = "chutar"; 
+        let historialLocal = []; let historialRival = [];
+        let juegoTerminado = false; let bloqueadoInteracciones = false; 
+        let soyLocalEnEstePartido = true;
+
+        const audioMusicaApp = new Audio('musica.mp3');
+        const audioWaka = new Audio('waka.mp3');
+        const audioLalala = new Audio('lalala.mp3');
+        let musicaIniciada = false; let musicaSilenciadaManualmente = false;
+
+        audioMusicaApp.loop = true; 
+        audioWaka.addEventListener('ended', () => { if(!musicaSilenciadaManualmente) audioLalala.play().catch(e => console.log(e)); });
+        audioLalala.addEventListener('ended', () => { if(!musicaSilenciadaManualmente) audioWaka.play().catch(e => console.log(e)); });
+
+        window.addEventListener('click', () => {
+            if(!musicaIniciada && !musicaSilenciadaManualmente) { iniciarMusicaPorDefecto(); }
+        }, { once: false });
+
+        function iniciarMusicaPorDefecto() {
+            audioMusicaApp.play().then(() => {
+                document.getElementById("btn-musica").innerText = "🎵 Silenciar Música";
+                musicaIniciada = true;
+            }).catch(err => console.log("Esperando interacción..."));
+        }
+
+        function conmutarMusica() {
+            const btn = document.getElementById("btn-musica");
+            if(musicaIniciada) {
+                audioMusicaApp.pause(); audioWaka.pause(); audioLalala.pause();
+                btn.innerText = "🔇 Activar Música"; musicaIniciada = false; musicaSilenciadaManualmente = true;
+            } else {
+                musicaSilenciadaManualmente = false;
+                if (!document.getElementById("pantalla-juego").classList.contains("oculto")) {
+                    audioWaka.play().then(() => { musicaIniciada = true; btn.innerText = "🎵 Silenciar Música"; }).catch(e=>console.log(e));
+                } else {
+                    audioMusicaApp.play().then(() => { musicaIniciada = true; btn.innerText = "🎵 Silenciar Música"; }).catch(e=>console.log(e));
+                }
+            }
+        }
+
+        function obtenerNombreImagen(nombre) {
+            if (!nombre) return "españa";
+            let n = depth = nombre.toLowerCase();
+            if (n === "espana" || n === "españa") return "españa";
+            return n;
+        }
+
+        seleccionesIniciales.forEach(eq => { clasificacion[eq] = { pj: 0, g: 0, p: 0, pts: 0 }; });
+
+        const listaEquiposDiv = document.getElementById("lista-equipos");
+        seleccionesIniciales.forEach(equipo => {
+            const div = document.createElement("div"); 
+            div.className = "tarjeta-equipo"; 
+            let nombreVisual = equipo === "Espana" ? "España" : equipo;
+            div.innerHTML = `<img src="imagenes/${obtenerNombreImagen(equipo)}.png" class="logo-escudo" alt="${nombreVisual}"><span>${nombreVisual}</span>`;
+            div.onclick = () => {
+                document.querySelectorAll(".tarjeta-equipo").forEach(t => t.classList.remove("seleccionado"));
+                div.classList.add("seleccionado"); equipoUsuario = equipo;
+                document.getElementById("btn-confirmar").disabled = false;
+            };
+            listaEquiposDiv.appendChild(div);
+        });
+
+        function confirmarEquipo() {
+            document.getElementById("pantalla-seleccion").classList.add("oculto");
+            document.getElementById("decoraciones-externas-izq").classList.add("oculto");
+            document.getElementById("decoraciones-externas-der").classList.add("oculto");
+
+            document.getElementById("pantalla-sorteo").classList.remove("oculto");
+            let copia = [...seleccionesIniciales].sort(() => Math.random() - 0.5);
+            grupoA_Equipos = copia.slice(0, 4); grupoB_Equipos = copia.slice(4, 8);
+            grupoUsuario = grupoA_Equipos.includes(equipoUsuario) ? "A" : "B";
+            integrantesMiGrupo = grupoUsuario === "A" ? grupoA_Equipos : grupoB_Equipos;
+            mostrarListaSorteo("lista-sorteoA", grupoA_Equipos); mostrarListaSorteo("lista-sorteoB", grupoB_Equipos);
+
+            let rivales = integrantesMiGrupo.filter(e => e !== equipoUsuario).sort(() => Math.random() - 0.5);
+            
+            calendarioMiGrupo = [
+                { jornada: 1, partidos: [{ local: equipoUsuario, visitante: rivales[0] }, { local: rivales[1], visitante: rivales[2] }] },
+                { jornada: 2, partidos: [{ local: rivales[1], visitante: equipoUsuario }, { local: rivales[0], visitante: rivales[2] }] },
+                { jornada: 3, partidos: [{ local: equipoUsuario, visitante: rivales[2] }, { local: rivales[0], visitante: rivales[1] }] }
+            ];
+        }
+
+        function mostrarListaSorteo(idDiv, lista) {
+            const div = document.getElementById(idDiv); div.innerHTML = "";
+            lista.forEach(eq => {
+                const p = document.createElement("div"); 
+                p.style.display = "flex"; p.style.alignItems = "center"; p.style.gap = "10px"; p.style.justifyContent = "center";
+                let nVis = eq === "Espana" ? "España" : eq;
+                p.innerHTML = `<img src="imagenes/${obtenerNombreImagen(eq)}.png" class="logo-tabla" alt=""> ${eq === equipoUsuario ? `⭐ ${nVis}` : nVis}`;
+                if(eq === equipoUsuario) { p.style.color = "var(--amarillo-neon)"; p.style.fontWeight = "bold"; }
+                div.appendChild(p);
+            });
+        }
+
+        function irAlTorneo() {
+            document.getElementById("pantalla-sorteo").classList.add("oculto");
+            document.getElementById("pantalla-torneo").classList.remove("oculto");
+            actualizarTorneoVisual();
+        }
+
+        function actualizarTorneoVisual() {
+            document.body.style.backgroundColor = "var(--verde-oscuro)";
+            if(faseActual === "grupos") {
+                document.getElementById("nombre-mi-grupo").innerText = `TU CLASIFICACIÓN - GRUPO ${grupoUsuario}`;
+                const tbody = document.getElementById("tabla-clasificacion-cuerpo"); tbody.innerHTML = "";
+                
+                let ordenados = [...integrantesMiGrupo].sort((a,b) => {
+                    if (clasificacion[b].pts !== clasificacion[a].pts) { return clasificacion[b].pts - clasificacion[a].pts; }
+                    if (a === equipoUsuario) return -1;
+                    if (b === equipoUsuario) return 1;
+                    return clasificacion[b].g - clasificacion[a].g;
+                });
+
+                ordenados.forEach(eq => {
+                    const data = clasificacion[eq]; const fila = document.createElement("tr");
+                    if(eq === equipoUsuario) fila.className = "mi-equipo-fila";
+                    let nVis = eq === "Espana" ? "España" : eq;
+                    fila.innerHTML = `<td><img src="imagenes/${obtenerNombreImagen(eq)}.png" class="logo-tabla">${nVis}</td><td>${data.pj}</td><td>${data.g}</td><td>${data.p}</td><td><span style="color:var(--amarillo-neon);font-weight:bold;">${data.pts}</span></td>`;
+                    tbody.appendChild(fila);
+                });
+
+                const contenedor = document.getElementById("contenedor-jornadas"); contenedor.innerHTML = "";
+                calendarioMiGrupo.forEach(j => {
+                    const jDiv = document.createElement("div"); jDiv.className = "jornada-contenedor";
+                    let t = `Jornada ${j.jornada}`; if(j.jornada === jornadaActual) t += " (Actual)";
+                    jDiv.innerHTML = `<div class="jornada-titulo">${t}</div>`;
+                    j.partidos.forEach(p => {
+                        const pDiv = document.createElement("div");
+                        pDiv.className = (p.local === equipoUsuario || p.visitante === equipoUsuario) && j.jornada === jornadaActual ? "partido-fila resaltarado" : "partido-fila";
+                        let locVis = p.local === "Espana" ? "España" : p.local; let visVis = p.visitante === "Espana" ? "España" : p.visitante;
+                        pDiv.innerHTML = `<span><img src="imagenes/${obtenerNombreImagen(p.local)}.png" class="logo-tabla">${locVis}</span><span class="vs">VS</span><span class="derecha">${visVis}<img src="imagenes/${obtenerNombreImagen(p.visitante)}.png" class="logo-tabla" style="margin-left:8px; margin-right:0;"></span>`;
+                        jDiv.appendChild(pDiv);
+                    });
+                    contenedor.appendChild(jDiv);
+                });
+                let mp = calendarioMiGrupo[jornadaActual - 1].partidos.find(p => p.local === equipoUsuario || p.visitante === equipoUsuario);
+                
+                if (mp.local === equipoUsuario) { rivalActual = mp.visitante; soyLocalEnEstePartido = true; } 
+                else { rivalActual = mp.local; soyLocalEnEstePartido = false; }
+                
+                document.getElementById("btn-jugar-partido").innerText = `Jugar Jornada ${jornadaActual} vs ${rivalActual === "Espana" ? "España" : rivalActual}`;
+            } else if (faseActual === "semis") {
+                document.getElementById("contenedor-tabla-grupo").classList.add("oculto");
+                document.getElementById("titulo-fase").innerText = "🔥 SEMIFINALES 🔥";
+                document.getElementById("titulo-derecho-dashboard").innerText = "OTRA ELIMINATORIA";
+
+                let locVis = llavesSemis.miEliminatoria.local === "Espana" ? "España" : llavesSemis.miEliminatoria.local;
+                let visVis = llavesSemis.miEliminatoria.visitante === "Espana" ? "España" : llavesSemis.miEliminatoria.visitante;
+                
+                document.getElementById("contenedor-calendario-visual").innerHTML = `
+                    <div class='jornada-contenedor'>
+                        <div class='jornada-titulo'>Tu Semifinal</div>
+                        <div class='partido-fila resaltarado'>
+                            <span><img src="imagenes/${obtenerNombreImagen(llavesSemis.miEliminatoria.local)}.png" class="logo-tabla">${locVis}</span>
+                            <span class='vs'>VS</span>
+                            <span class='derecha'>${visVis}<img src="imagenes/${obtenerNombreImagen(llavesSemis.miEliminatoria.visitante)}.png" class="logo-tabla" style="margin-left:8px; margin-right:0;"></span>
+                        </div>
+                    </div>`;
+
+                let o1Vis = llavesSemis.otraEliminatoria.local === "Espana" ? "España" : llavesSemis.otraEliminatoria.local;
+                let o2Vis = llavesSemis.otraEliminatoria.visitante === "Espana" ? "España" : llavesSemis.otraEliminatoria.visitante;
+                
+                document.getElementById("contenedor-jornadas").innerHTML = `
+                    <div class='jornada-contenedor'>
+                        <div class='jornada-titulo'>Llave B</div>
+                        <div class='partido-fila'>
+                            <span><img src="imagenes/${obtenerNombreImagen(llavesSemis.otraEliminatoria.local)}.png" class="logo-tabla">${o1Vis}</span>
+                            <span class='vs'>VS</span>
+                            <span class='derecha'>${o2Vis}<img src="imagenes/${obtenerNombreImagen(llavesSemis.otraEliminatoria.visitante)}.png" class="logo-tabla" style="margin-left:8px; margin-right:0;"></span>
+                        </div>
+                    </div>`;
+
+                let rivVis = rivalActual === "Espana" ? "España" : rivalActual;
+                document.getElementById("btn-jugar-partido").innerText = `¡Jugar Semifinal contra ${rivVis}!`;
+            } else {
+                document.getElementById("contenedor-tabla-grupo").classList.add("oculto");
+                document.getElementById("titulo-fase").innerText = "👑 GRAN FINAL 👑";
+                document.getElementById("titulo-derecho-dashboard").innerText = "FASE DEFINITIVA";
+                
+                let locVis = equipoUsuario === "Espana" ? "España" : equipoUsuario;
+                let visVis = rivalActual === "Espana" ? "España" : rivalActual;
+                
+                document.getElementById("contenedor-calendario-visual").innerHTML = `
+                    <div class='jornada-contenedor'>
+                        <div class='jornada-titulo'>Gran Final</div>
+                        <div class='partido-fila resaltarado'>
+                            <span><img src="imagenes/${obtenerNombreImagen(equipoUsuario)}.png" class="logo-tabla">${locVis}</span>
+                            <span class='vs'>VS</span>
+                            <span class='derecha'>${visVis}<img src="imagenes/${obtenerNombreImagen(rivalActual)}.png" class="logo-tabla" style="margin-left:8px; margin-right:0;"></span>
+                        </div>
+                    </div>`;
+                document.getElementById("contenedor-jornadas").innerHTML = "<p style='text-align:center; padding-top:20px; color:var(--amarillo-neon); font-weight:bold;'>🏆 ¡El trofeo está en juego! 🏆</p>";
+                let rivVis = rivalActual === "Espana" ? "España" : rivalActual;
+                document.getElementById("btn-jugar-partido").innerText = `¡Jugar la Final contra ${rivVis}!`;
+            }
+        }
+
+        function abrirMinijuego() {
+            document.getElementById("pantalla-torneo").classList.add("oculto");
+            document.getElementById("pantalla-juego").classList.remove("oculto");
+            
+            if(musicaIniciada && !musicaSilenciadaManualmente) { 
+                audioMusicaApp.pause(); audioWaka.currentTime = 0; audioWaka.play().catch(e=>console.log(e)); 
+            }
+            
+            document.body.style.backgroundColor = coloresSelecciones[equipoUsuario]?.fondo || "#1b4d22"; 
+
+            golesLocal = 0; golesRival = 0; 
+            disparosRealizadosLocal = 0; disparosRealizadosRival = 0;
+            historialLocal = []; historialRival = []; 
+            juegoTerminado = false; bloqueadoInteracciones = false;
+            
+            if (soyLocalEnEstePartido) {
+                modoJuego = "chutar"; 
+                document.getElementById("txt-marcador-local").innerText = equipoUsuario === "Espana" ? "ESPAÑA" : equipoUsuario.toUpperCase();
+                document.getElementById("img-marcador-local").src = `imagenes/${obtenerNombreImagen(equipoUsuario)}.png`;
+                document.getElementById("txt-marcador-rival").innerText = rivalActual === "Espana" ? "ESPAÑA" : rivalActual.toUpperCase();
+                document.getElementById("img-marcador-rival").src = `imagenes/${obtenerNombreImagen(rivalActual)}.png`;
+            } else {
+                modoJuego = "parar"; 
+                document.getElementById("txt-marcador-local").innerText = rivalActual === "Espana" ? "ESPAÑA" : rivalActual.toUpperCase();
+                document.getElementById("img-marcador-local").src = `imagenes/${obtenerNombreImagen(rivalActual)}.png`;
+                document.getElementById("txt-marcador-rival").innerText = equipoUsuario === "Espana" ? "ESPAÑA" : equipoUsuario.toUpperCase();
+                document.getElementById("img-marcador-rival").src = `imagenes/${obtenerNombreImagen(equipoUsuario)}.png`;
+            }
+            
+            document.getElementById("btn-volver-torneo").style.display = "none";
+            document.getElementById("btn-continuar-ronda").style.display = "none";
+            document.getElementById("resultado-texto").innerText = "";
+            document.getElementById("anuncio-decisivo").classList.add("oculto");
+            
+            resetearPosicionesArco();
+            actualizarInterfazGoles();
+            comprobarYAnunciarPenaltiDecisivo();
+        }
+
+        function resetearPosicionesArco() {
+            const portero = document.getElementById("portero");
+            const balon = document.getElementById("balon");
+            if (!portero || !balon) return;
+
+            document.querySelectorAll(".zona-rectangulo").forEach(rect => {
+                rect.classList.remove("iluminado-amarillo");
+                if(rect.contains(balon)) rect.removeChild(balon);
+                if(rect.contains(portero)) rect.removeChild(portero);
+            });
+
+            document.querySelector(".campo-penaltis").appendChild(balon);
+            document.getElementById("arco-red").appendChild(portero);
+
+            balon.className = "balon-futbol"; portero.className = "portero-imagen";
+            balon.style.top = "290px"; balon.style.left = "calc(50% - 16px)";
+            portero.style.top = "60px"; portero.style.left = "calc(50% - 40px)";
+            portero.src = "imagenes/portero.png";
+        }
+
+        function actualizarInterfazGoles() {
+            document.getElementById("goles-local").innerText = golesLocal;
+            document.getElementById("goles-rival").innerText = golesRival;
+            const inst = document.getElementById("instrucciones");
+            
+            inst.style.color = modoJuego === "chutar" ? "#2ecc71" : "#e74c3c"; 
+            
+            if (disparosRealizadosLocal >= 5 && disparosRealizadosRival >= 5) {
+                inst.innerHTML = modoJuego === "chutar" ? `⚠ MUERTE SÚBITA - TU TURNO DE CHUTAR` : `🧤 MUERTE SÚBITA - TU TURNO DE PARAR`;
+            } else {
+                inst.innerHTML = modoJuego === "chutar" ? `⚽ TU TURNO DE CHUTAR: Elige un rectángulo` : `🧤 TU TURNO DE PARAR: Selecciona tu palo`;
+            }
+            
+            let bLocal = ""; let bRival = "";
+            let maxTotal = Math.max(5, disparosRealizadosLocal, disparosRealizadosRival);
+            for(let i=0; i<maxTotal; i++){
+                bLocal += historialLocal[i] ? (historialLocal[i]==="gol"?"🟢":"🔴") : "⚪";
+                bRival += historialRival[i] ? (historialRival[i]==="gol"?"🟢":"🔴") : "⚪";
+            }
+            document.getElementById("bolitas-local").innerHTML = bLocal;
+            document.getElementById("bolitas-rival").innerHTML = bRival;
+        }
+
+        /* AUXILIAR DE SIMULACIÓN EXACTA PARA EVITAR ERRORES MATEMÁTICOS */
+        function simularYVerificarFin(gLocalSim, gRivalSim, tLocalSim, tRivalSim) {
+            // Si estamos en la tanda básica (menos de 5 tiros cada uno)
+            if (tLocalSim < 5 || tRivalSim < 5) {
+                let restanLocal = 5 - tLocalSim;
+                let restanRival = 5 - tRivalSim;
+                if (gLocalSim > gRivalSim + restanRival || gRivalSim > gLocalSim + restanLocal) {
+                    return true; // El partido terminaría
+                }
+                return false;
+            }
+            // Si ya estamos en muerte súbita (ambos 5 o más tiros)
+            if (tLocalSim === tRivalSim && gLocalSim !== gRivalSim) {
+                return true; // Muerte súbita decidida porque completaron la misma cantidad de tiros desiguales
+            }
+            return false;
+        }
+
+        /* NUEVA LOGICA DE COMENTARIOS DEFINITIVOS 100% CORREGIDA */
+        function comprobarYAnunciarPenaltiDecisivo() {
+            const cartel = document.getElementById("anuncio-decisivo");
+            cartel.classList.add("oculto");
+
+            let mensaje = "";
+
+            if (modoJuego === "chutar") {
+                // --- SIMULACIÓN 1: ¿QUÉ PASA SI MARCO ESTE TIRO? ---
+                let gLocalSimA = golesLocal + (soyLocalEnEstePartido ? 1 : 0);
+                let gRivalSimA = golesRival + (soyLocalEnEstePartido ? 0 : 1);
+                let tLocalSimA = disparosRealizadosLocal + (soyLocalEnEstePartido ? 1 : 0);
+                let tRivalSimA = disparosRealizadosRival + (soyLocalEnEstePartido ? 0 : 1);
+
+                // --- SIMULACIÓN 2: ¿QUÉ PASA SI FALLO ESTE TIRO? ---
+                let gLocalSimB = golesLocal;
+                let gRivalSimB = golesRival;
+                let tLocalSimB = disparosRealizadosLocal + (soyLocalEnEstePartido ? 1 : 0);
+                let tRivalSimB = disparosRealizadosRival + (soyLocalEnEstePartido ? 0 : 1);
+
+                let finSiMarco = simularYVerificarFin(gLocalSimA, gRivalSimA, tLocalSimA, tRivalSimA);
+                let finSiFallo = simularYVerificarFin(gLocalSimB, gRivalSimB, tLocalSimB, tRivalSimB);
+
+                // Si gano al marcar, lanzamos cartel
+                if (finSiMarco && !finSiFallo) {
+                    mensaje = "Si marcas ganas el partido";
+                } 
+                // Si pierdo al fallar, lanzamos cartel
+                else if (!finSiMarco && finSiFallo) {
+                    mensaje = "Si no marcas pierdes el partido";
+                }
+            } 
+            else { // modoJuego === "parar"
+                // --- SIMULACIÓN 1: ¿QUÉ PASA SI ME LO PARO? (El rival se queda igual) ---
+                let gLocalSimA = golesLocal;
+                let gRivalSimA = golesRival;
+                let tLocalSimA = disparosRealizadosLocal + (soyLocalEnEstePartido ? 0 : 1);
+                let tRivalSimA = disparosRealizadosRival + (soyLocalEnEstePartido ? 1 : 0);
+
+                // --- SIMULACIÓN 2: ¿QUÉ PASA SI NO ME LO PARO? (Es gol del rival) ---
+                let gLocalSimB = golesLocal + (soyLocalEnEstePartido ? 0 : 1);
+                let gRivalSimB = golesRival + (soyLocalEnEstePartido ? 1 : 0);
+                let tLocalSimB = disparosRealizadosLocal + (soyLocalEnEstePartido ? 0 : 1);
+                let tRivalSimB = disparosRealizadosRival + (soyLocalEnEstePartido ? 1 : 0);
+
+                let finSiParo = simularYVerificarFin(gLocalSimA, gRivalSimA, tLocalSimA, tRivalSimA);
+                let finSiNoParo = simularYVerificarFin(gLocalSimB, gRivalSimB, tLocalSimB, tRivalSimB);
+
+                // Si gano deteniendo el balón
+                if (finSiParo && !finSiNoParo) {
+                    mensaje = "Si te la paras ganas el partido";
+                } 
+                // Si pierdo si me anotan el gol
+                else if (!finSiParo && finSiNoParo) {
+                    mensaje = "Si no te la paras pierdes el partido";
+                }
+            }
+
+            // Mostrar el cartel exactamente 1 segundo si cumple la condición matemática definitiva
+            if (mensaje !== "") {
+                cartel.innerText = mensaje;
+                cartel.classList.remove("oculto");
+                setTimeout(() => { cartel.classList.add("oculto"); }, 1000);
+            }
+        }
+
+        function ejecutarTurno(zonaElegidaUsuario) {
+            if (juegoTerminado || bloqueadoInteracciones) return;
+            bloqueadoInteracciones = true; 
+            document.getElementById("anuncio-decisivo").classList.add("oculto");
+
+            const opciones = ['arriba-izq', 'arriba-der', 'abajo-izq', 'abajo-der'];
+            let eleccionIA = opciones[Math.floor(Math.random() * opciones.length)];
+            
+            const portero = document.getElementById("portero");
+            const balon = document.getElementById("balon");
+            const textoResultado = document.getElementById("resultado-texto");
+
+            let zonaTiro = ""; let zonaAtajada = ""; let esGol = false;
+            let probabilidadRival = tableProbabilidadesRival[rivalActual] || 0.25;
+
+            if (modoJuego === "chutar") {
+                zonaTiro = zonaElegidaUsuario;
+                if (Math.random() < probabilidadRival) {
+                    eleccionIA = zonaElegidaUsuario; esGol = false;
+                } else {
+                    const filtradas = opciones.filter(op => op !== zonaElegidaUsuario);
+                    eleccionIA = filtradas[Math.floor(Math.random() * filtradas.length)]; esGol = true;
+                }
+                zonaAtajada = eleccionIA;
+
+                if (soyLocalEnEstePartido) {
+                    disparosRealizadosLocal++;
+                    if (esGol) { golesLocal++; historialLocal.push("gol"); } else { historialLocal.push("fallo"); }
+                } else {
+                    disparosRealizadosRival++;
+                    if (esGol) { golesRival++; historialRival.push("gol"); } else { historialRival.push("fallo"); }
+                }
+
+                if (esGol) { textoResultado.style.color = "#2ecc71"; textoResultado.innerText = "HAS MARCADO"; } 
+                else { textoResultado.style.color = "#e74c3c"; textoResultado.innerText = "TE LA HAN PARADO"; }
+                
+                modoJuego = "parar";
+            } else {
+                zonaAtajada = zonaElegidaUsuario;
+                let probabilidadMeterGolRival = 1 - probabilidadRival; 
+                if (Math.random() < probabilidadMeterGolRival) {
+                    const filtradas = opciones.filter(op => op !== zonaElegidaUsuario);
+                    eleccionIA = filtradas[Math.floor(Math.random() * filtradas.length)]; esGol = true;
+                } else {
+                    eleccionIA = zonaElegidaUsuario; esGol = false;
+                }
+                zonaTiro = eleccionIA;
+
+                if (soyLocalEnEstePartido) {
+                    disparosRealizadosRival++;
+                    if (esGol) { golesRival++; historialRival.push("gol"); } else { historialRival.push("fallo"); }
+                } else {
+                    disparosRealizadosLocal++;
+                    if (esGol) { golesLocal++; historialLocal.push("gol"); } else { historialLocal.push("fallo"); }
+                }
+
+                if (!esGol) { textoResultado.style.color = "#2ecc71"; textoResultado.innerText = "TE LA HAS PARADO"; } 
+                else { textoResultado.style.color = "#e74c3c"; textoResultado.innerText = "TE HAN MARCADO"; }
+                
+                modoJuego = "chutar";
+            }
+
+            const rectanguloChutado = document.getElementById("rect-" + zonaTiro);
+            const rectanguloAtajado = document.getElementById("rect-" + zonaAtajada);
+            rectanguloChutado.classList.add("iluminado-amarillo");
+            balon.className = "balon-futbol balon-en-arco";
+            rectanguloChutado.appendChild(balon);
+            portero.className = "portero-imagen portero-en-arco";
+            rectanguloAtajado.appendChild(portero);
+
+            if (!verificarFinPartido()) {
+                document.getElementById("btn-continuar-ronda").style.display = "inline-block";
+            }
+        }
+
+        function clickContinuarJugada() {
+            document.getElementById("btn-continuar-ronda").style.display = "none";
+            document.getElementById("resultado-texto").innerText = "";
+            bloqueadoInteracciones = false;
+            resetearPosicionesArco();
+            actualizarInterfazGoles();
+            comprobarYAnunciarPenaltiDecisivo(); 
+        }
+
+        function verificarFinPartido() {
+            if (simularYVerificarFin(golesLocal, golesRival, disparosRealizadosLocal, disparosRealizadosRival)) {
+                finalizarTanda();
+                return true;
+            }
+            return false;
+        }
+
+        function finalizarTanda() {
+            juegoTerminado = true;
+            document.getElementById("btn-continuar-ronda").style.display = "none"; 
+            document.getElementById("anuncio-decisivo").classList.add("oculto");
+            document.getElementById("btn-volver-torneo").style.display = "inline-block";
+            
+            let ganoUsuario = false;
+            if (soyLocalEnEstePartido && golesLocal > golesRival) ganoUsuario = true;
+            if (!soyLocalEnEstePartido && golesRival > golesLocal) ganoUsuario = true;
+
+            if (ganoUsuario) {
+                document.getElementById("resultado-texto").style.color = "var(--amarillo-neon)";
+                document.getElementById("resultado-texto").innerText = "¡VICTORIA EN LA TANDA!";
+            } else {
+                document.getElementById("resultado-texto").style.color = "#e74c3c";
+                document.getElementById("resultado-texto").innerText = "DERROTA EN LA TANDA";
+            }
+        }
+
+        function finalizarPartidoYVolver() {
+            document.getElementById("pantalla-juego").classList.add("oculto");
+            audioWaka.pause(); audioLalala.pause();
+            if(musicaIniciada && !musicaSilenciadaManualmente) audioMusicaApp.play().catch(e => console.log(e));
+
+            let ganoUsuario = false;
+            if (soyLocalEnEstePartido && golesLocal > golesRival) ganoUsuario = true;
+            if (!soyLocalEnEstePartido && golesRival > golesLocal) ganoUsuario = true;
+
+            if (faseActual === "grupos") {
+                clasificacion[equipoUsuario].pj++; clasificacion[rivalActual].pj++;
+                if (ganoUsuario) { clasificacion[equipoUsuario].g++; clasificacion[equipoUsuario].pts += 3; } 
+                else { clasificacion[rivalActual].g++; clasificacion[rivalActual].pts += 3; }
+
+                let otroP = calendarioMiGrupo[jornadaActual - 1].partidos.find(p => p.local !== equipoUsuario && p.visitante !== equipoUsuario);
+                if (otroP) {
+                    clasificacion[otroP.local].pj++; clasificacion[otroP.visitante].pj++;
+                    if(Math.random() > 0.5) { clasificacion[otroP.local].g++; clasificacion[otroP.local].pts += 3; }
+                    else { clasificacion[otroP.visitante].g++; clasificacion[otroP.visitante].pts += 3; }
+                }
+
+                if (jornadaActual < 3) {
+                    jornadaActual++; document.getElementById("pantalla-torneo").classList.remove("oculto");
+                    actualizarTorneoVisual();
+                } else { CalcularPasesEliminatorias(); }
+            } else if (faseActual === "semis") {
+                if (ganoUsuario) {
+                    faseActual = "final"; soyLocalEnEstePartido = true; 
+                    rivalActual = Math.random() > 0.5 ? llavesSemis.otraEliminatoria.local : llavesSemis.otraEliminatoria.visitante;
+                    document.getElementById("pantalla-torneo").classList.remove("oculto"); actualizarTorneoVisual();
+                } else { MostrarPantallaFinal(false, "Eliminado en Semifinales"); }
+            } else if (faseActual === "final") {
+                if (ganoUsuario) {
+                    MostrarPantallaFinal(true, `LA SELECCIÓN CAMPEONA DEL MUNDIAL 2026 ES ${equipoUsuario === 'Espana' ? 'ESPAÑA' : equipoUsuario.toUpperCase()}`);
+                } else {
+                    MostrarPantallaFinal(false, `Caíste en la gran final, el campeón es ${rivalActual === 'Espana' ? 'ESPAÑA' : rivalActual.toUpperCase()}`);
+                }
+            }
+        }
+
+        function CalcularPasesEliminatorias() {
+            let clasificadosA = [...grupoA_Equipos].sort((a,b) => {
+                if (clasificacion[b].pts !== clasificacion[a].pts) return clasificacion[b].pts - clasificacion[a].pts;
+                if (a === equipoUsuario) return -1; if (b === equipoUsuario) return 1;
+                return clasificacion[b].g - clasificacion[a].g;
+            }).slice(0, 2);
+
+            let clasificadosB = [...grupoB_Equipos].sort((a,b) => {
+                if (clasificacion[b].pts !== clasificacion[a].pts) return clasificacion[b].pts - clasificacion[a].pts;
+                if (a === equipoUsuario) return -1; if (b === equipoUsuario) return 1;
+                return clasificacion[b].g - clasificacion[a].g;
+            }).slice(0, 2);
+
+            let misClasificados = grupoUsuario === "A" ? clasificadosA : clasificadosB;
+
+            if (misClasificados.includes(equipoUsuario)) {
+                alert("🎉 ¡CLASIFICADO A LAS ELIMINATORIAS DIRECTAS!");
+                faseActual = "semis"; soyLocalEnEstePartido = false; 
+
+                let losOtrosClasificados = grupoUsuario === "A" ? clasificadosB : clasificadosA;
+                rivalActual = losOtrosClasificados[Math.floor(Math.random() * losOtrosClasificados.length)];
+                
+                llavesSemis.miEliminatoria = { local: rivalActual, visitante: equipoUsuario };
+                let filtradosMisClasificados = misClasificados.filter(e => e !== equipoUsuario);
+                let filtradosOtrosClasificados = losOtrosClasificados.filter(e => e !== rivalActual);
+                llavesSemis.otraEliminatoria = { local: filtradosMisClasificados[0], visitante: filtradosOtrosClasificados[0] };
+
+                document.getElementById("pantalla-torneo").classList.remove("oculto"); actualizarTorneoVisual();
+            } else { MostrarPantallaFinal(false, "No pasaste de la fase de grupos."); }
+        }
+
+        function MostrarPantallaFinal(esCampeon, mensaje) {
+            document.body.style.backgroundColor = "var(--verde-oscuro)";
+            document.getElementById("pantalla-torneo").classList.add("oculto");
+            const pFinal = document.getElementById("pantalla-final-mundial");
+            pFinal.classList.remove("oculto");
+            document.getElementById("subtitulo-final").innerText = mensaje;
+
+            if(esCampeon) {
+                pFinal.className = "pantalla pantalla-campeon";
+                document.getElementById("titulo-resultado-final").innerText = "⭐ ¡HISTÓRICO! ⭐";
+                document.getElementById("escudo-campeon-final").src = `imagenes/${obtenerNombreImagen(equipoUsuario)}.png`;
+                document.getElementById("celebracion-campeon-box").classList.remove("oculto");
+            } else {
+                pFinal.className = "pantalla";
+                document.getElementById("titulo-resultado-final").innerText = "FIN DEL TORNEO";
+                document.getElementById("celebracion-campeon-box").classList.add("oculto");
+            }
+        }
+    </script>
+</body>
+</html>
